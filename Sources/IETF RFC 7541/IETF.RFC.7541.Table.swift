@@ -2,5 +2,5 @@ public import IETF_RFC
 
 extension IETF.RFC.`7541` {
 
-    @frozen public enum Table {}
+    public enum Table {}
 }

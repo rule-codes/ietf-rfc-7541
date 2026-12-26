@@ -2,7 +2,7 @@ public import IETF_RFC
 
 extension IETF.RFC.`7541`.Table {
 
-    @frozen public enum Static {}
+    public enum Static {}
 }
 
 extension IETF.RFC.`7541`.Table.Static {
