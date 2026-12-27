@@ -99,3 +99,6 @@ extension IETF.RFC.`7541`.Decoder {
         return field
     }
 }
+
+extension IETF.RFC.`7541`.Decoder: Swift.Equatable {}
+extension IETF.RFC.`7541`.Decoder: Swift.Hashable {}

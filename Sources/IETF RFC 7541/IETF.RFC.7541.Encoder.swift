@@ -75,3 +75,6 @@ extension IETF.RFC.`7541`.Encoder {
         }
     }
 }
+
+extension IETF.RFC.`7541`.Encoder: Swift.Equatable {}
+extension IETF.RFC.`7541`.Encoder: Swift.Hashable {}
