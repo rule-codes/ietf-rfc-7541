@@ -21,9 +21,9 @@ extension IETF.RFC.`7541`.Table.Dynamic {
     subscript(index: Int) -> IETF.RFC.`7541`.Field? {
         let fixed = IETF.RFC.`7541`.Table.Static.fields
         guard index > 0 else { return nil }
-        guard index > fixed.count else { return fixed[index - 1] }
-        let position = index - fixed.count - 1
-        return position < fields.count ? fields[position] : nil
+        let position = index - fixed.count
+        guard position > 0 else { return fixed.dropFirst(index - 1).first }
+        return fields.dropFirst(position - 1).first
     }
 
     mutating func insert(_ field: IETF.RFC.`7541`.Field) {
@@ -34,7 +34,7 @@ extension IETF.RFC.`7541`.Table.Dynamic {
         }
         evict(to: capacity - field.size)
         fields.insert(field, at: 0)
-        size += field.size
+        size &+= field.size
     }
 
     mutating func resize(to capacity: Int) {
@@ -44,7 +44,7 @@ extension IETF.RFC.`7541`.Table.Dynamic {
 
     private mutating func evict(to limit: Int) {
         while size > limit, let oldest = fields.popLast() {
-            size -= oldest.size
+            size &-= oldest.size
         }
     }
 

@@ -49,7 +49,7 @@ extension IETF.RFC.`7541`.Encoder {
         _ number: Int,
         into result: inout [Byte]
     ) {
-        IETF.RFC.`7541`.Integer(number, prefix: representation.prefix)
+        IETF.RFC.`7541`.Integer(number, mask: representation.mask)
             .serialize(flags: representation.pattern, into: &result)
     }
 

@@ -5,12 +5,10 @@ extension IETF.RFC.`7541` {
 
     struct Cursor {
 
-        private let octets: [Byte]
-
-        private var position = 0
+        private var rest: ArraySlice<Byte>
 
         init(_ octets: [Byte]) {
-            self.octets = octets
+            self.rest = ArraySlice(octets)
         }
     }
 }
@@ -18,18 +16,17 @@ extension IETF.RFC.`7541` {
 extension IETF.RFC.`7541`.Cursor {
 
     var next: UInt8? {
-        position < octets.count ? octets[position].bitPattern : nil
+        rest.first?.bitPattern
     }
 
     mutating func octet() throws(IETF.RFC.`7541`.Error) -> UInt8 {
-        guard let octet = next else { throw .truncated }
-        position += 1
-        return octet
+        guard let octet = rest.popFirst() else { throw .truncated }
+        return octet.bitPattern
     }
 
     mutating func take(_ count: Int) throws(IETF.RFC.`7541`.Error) -> ArraySlice<Byte> {
-        guard count <= octets.count - position else { throw .truncated }
-        defer { position += count }
-        return octets[position..<position + count]
+        guard (0...rest.count).contains(count) else { throw .truncated }
+        defer { rest = rest.dropFirst(count) }
+        return rest.prefix(count)
     }
 }

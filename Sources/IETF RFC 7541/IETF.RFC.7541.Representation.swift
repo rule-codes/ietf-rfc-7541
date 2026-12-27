@@ -28,12 +28,12 @@ extension IETF.RFC.`7541`.Representation {
         }
     }
 
-    var prefix: Int {
+    var mask: UInt8 {
         switch self {
-        case .indexed: 7
-        case .incremental: 6
-        case .sizeUpdate: 5
-        case .never, .without: 4
+        case .indexed: 0x7F
+        case .incremental: 0x3F
+        case .sizeUpdate: 0x1F
+        case .never, .without: 0x0F
         }
     }
 

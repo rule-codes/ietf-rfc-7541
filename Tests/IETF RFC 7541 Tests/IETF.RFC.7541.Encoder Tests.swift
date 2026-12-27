@@ -90,4 +90,11 @@ struct `IETF.RFC.7541.Encoder Tests` {
         #expect(try decoder.decode(encoder.encode([second])) == [second])
         #expect(decoder.table.fields == [second])
     }
+
+    @Test
+    func `a capacity that does not change is not signalled`() {
+        var encoder = HPACK.Encoder(capacity: 100)
+        encoder.resize(to: 100)
+        #expect(encoder.encode([]) == [])
+    }
 }

@@ -20,6 +20,10 @@ struct `IETF.RFC.7541.Decoder Tests` {
         ("3f80", .truncated),
         ("3f8080808080 00", .integer),
         ("3fffffffff0f", .integer),
+        ("3f e0ffffff07", .capacity(2_147_483_647)),
+        ("3f e1ffffff07", .integer),
+        ("3f ffffffff7f", .integer),
+        ("00 7f 80ffffff07", .truncated),
         ("82 20", .lateSizeUpdate),
     ])
     func `a block that section 5 or 6 forbids is refused`(hex: String, error: HPACK.Error) {
@@ -79,5 +83,25 @@ struct `IETF.RFC.7541.Decoder Tests` {
         #expect(throws: HPACK.Error.missingSizeUpdate) { try decoder.decode([Byte](hex: "3fe11f 82")) }
         #expect(try decoder.decode([Byte](hex: "20 3fe11f 82")).count == 1)
         #expect(decoder.table.capacity == 4_096)
+    }
+
+    @Test
+    func `the last fixed entry and the first and last of the dynamic table have their own index`() throws(HPACK.Error) {
+        var decoder = HPACK.Decoder()
+        let fields = try decoder.decode([Byte](hex: "4001 61 01 31 4001 62 01 32 bd be bf"))
+        #expect(
+            fields.suffix(3) == [
+                HPACK.Field(text: "www-authenticate", ""), HPACK.Field(text: "b", "2"), HPACK.Field(text: "a", "1"),
+            ]
+        )
+        #expect(throws: HPACK.Error.index(64)) { try decoder.decode([Byte](hex: "c0")) }
+    }
+
+    @Test
+    func `an entry of exactly the capacity is kept alone`() throws(HPACK.Error) {
+        var decoder = HPACK.Decoder(limit: 34)
+        _ = try decoder.decode([Byte](hex: "4001 61 01 31 4001 62 01 32"))
+        #expect(decoder.table.fields == [HPACK.Field(text: "b", "2")])
+        #expect(decoder.table.size == 34)
     }
 }

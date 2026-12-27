@@ -37,11 +37,11 @@ extension IETF.RFC.`7541`.Decoder {
     ) throws(IETF.RFC.`7541`.Error) -> [IETF.RFC.`7541`.Field] {
         var cursor = IETF.RFC.`7541`.Cursor(Array(block))
         var fields: [IETF.RFC.`7541`.Field] = []
-        var size = 0
+        var room: Int? = listLimit
         var isStarted = false
         while let octet = cursor.next {
             let representation = IETF.RFC.`7541`.Representation(octet)
-            let number = try IETF.RFC.`7541`.Integer(&cursor, prefix: representation.prefix).value
+            let number = try IETF.RFC.`7541`.Integer(&cursor, mask: representation.mask).value
             if representation == .sizeUpdate {
                 guard !isStarted else { throw .lateSizeUpdate }
                 try update(to: number)
@@ -50,12 +50,14 @@ extension IETF.RFC.`7541`.Decoder {
             guard required == nil else { throw .missingSizeUpdate }
             isStarted = true
             let field = try field(representation, index: number, from: &cursor)
-            size = min(size + field.size, Int(Int32.max))
-            if size <= listLimit {
+            if let left = room, field.size <= left {
+                room = left - field.size
                 fields.append(field)
+            } else {
+                room = nil
             }
         }
-        guard size <= listLimit else { throw .listSize }
+        guard room != nil else { throw .listSize }
         return fields
     }
 
