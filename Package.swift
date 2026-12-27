@@ -19,8 +19,11 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/bit", branch: "main"),
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
+        .package(url: "https://github.com/rule-codes/file-system", branch: "main"),
         .package(url: "https://github.com/rule-codes/huffman", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-8259", branch: "main"),
         .package(url: "https://github.com/rule-codes/index", branch: "main"),
+        .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
     ],
     targets: [
         .target(
@@ -39,7 +42,13 @@ let package = Package(
             dependencies: [
                 .target(name: "IETF RFC 7541"),
                 .product(name: "Byte", package: "byte"),
-            ]
+                .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "File System", package: "file-system"),
+                .product(name: "IETF RFC 8259", package: "ietf-rfc-8259"),
+                .product(name: "Index", package: "index"),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
+            ],
+            exclude: ["Fixtures"]
         ),
     ],
     swiftLanguageModes: [.v6]
