@@ -1,17 +1,17 @@
 [
   {
     "place": "Sources/IETF RFC 7541/IETF.RFC.7541.Code.swift precondition",
-    "digest": "7d73ef5ba0205edd-f8eea7e529499a80",
+    "digest": "7d73ef5ba0205edd-ce9eec9521541810",
     "claim": "safe",
     "reason": "`lengths` is a constant of this declaration and the only input: 257 lengths from 5 to 30 whose sum of 2^-length is exactly 1. No length is above the 32 bits a code word holds and the code is not oversubscribed, so the initializer has nothing to refuse. No value of a caller reaches this place.",
-    "writer": 9732
+    "writer": 11697
   },
   {
     "place": "Sources/IETF RFC 7541/IETF.RFC.7541.Literal.swift word precondition",
-    "digest": "8c88077dad84b053-d9f69ad2fd71ba67",
+    "digest": "8c88077dad84b053-9ba45f80d822f9db",
     "claim": "safe",
     "reason": "`octet.bitPattern` is a UInt8, so the symbol is 0 to 255, and the constant `lengths` behind `Code.huffman` gives each of the 257 symbols 0 to 256 a length above 0. Every octet therefore has a code word, whatever a caller hands over.",
-    "writer": 9732
+    "writer": 11697
   },
   {
     "place": "Sources/IETF RFC 7541/IETF.RFC.7541.Code.swift IETF.RFC.`7541`.Code.huffman unrun",
