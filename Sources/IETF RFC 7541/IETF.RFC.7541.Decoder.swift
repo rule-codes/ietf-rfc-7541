@@ -59,7 +59,8 @@ extension IETF.RFC.`7541`.Decoder {
             return .sizeUpdate(capacity: number, count: Self.count(cursor.position))
         }
         guard required == nil else { throw .missingSizeUpdate }
-        let field = try field(representation, index: number, from: &cursor)
+        let index = Index<IETF.RFC.`7541`.Field>(Ordinal(UInt(number)))
+        let field = try field(representation, index: index, from: &cursor)
         isStarted = true
         if !isOverListLimit {
             listSize &+= field.size
@@ -107,7 +108,7 @@ extension IETF.RFC.`7541`.Decoder {
 
     private mutating func field(
         _ representation: IETF.RFC.`7541`.Representation,
-        index: Int,
+        index: Index<IETF.RFC.`7541`.Field>,
         from cursor: inout IETF.RFC.`7541`.Cursor
     ) throws(IETF.RFC.`7541`.Error) -> IETF.RFC.`7541`.Field {
         guard representation != .indexed else {
@@ -115,7 +116,7 @@ extension IETF.RFC.`7541`.Decoder {
             return entry
         }
         let name: IETF.RFC.`7541`.Field.Text
-        if index == 0 {
+        if index == .zero {
             name = try IETF.RFC.`7541`.Field.Text(literal: &cursor)
         } else {
             guard let entry = table[index] else { throw .index(index) }

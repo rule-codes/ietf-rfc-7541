@@ -50,16 +50,16 @@ extension IETF.RFC.`7541`.Encoder {
         signal(into: &result)
         let match = table.match(field)
         if let index = match?.field, field.indexing != .never {
-            serialize(.indexed, index, into: &result)
+            serialize(.indexed, Int(bitPattern: index), into: &result)
             return
         }
         literal(field, name: match?.name, into: &result)
     }
 
-    public mutating func encode(index: Int, into result: inout [Byte]) throws(IETF.RFC.`7541`.Error) {
+    public mutating func encode(index: Index<IETF.RFC.`7541`.Field>, into result: inout [Byte]) throws(IETF.RFC.`7541`.Error) {
         guard table[index] != nil else { throw .index(index) }
         signal(into: &result)
-        serialize(.indexed, index, into: &result)
+        serialize(.indexed, Int(bitPattern: index), into: &result)
     }
 
     public mutating func encode(literal field: IETF.RFC.`7541`.Field, into result: inout [Byte]) {
@@ -88,7 +88,7 @@ extension IETF.RFC.`7541`.Encoder {
 
     private mutating func literal(
         _ field: IETF.RFC.`7541`.Field,
-        name: Int?,
+        name: Index<IETF.RFC.`7541`.Field>?,
         into result: inout [Byte]
     ) {
         let representation: IETF.RFC.`7541`.Representation =
@@ -97,7 +97,7 @@ extension IETF.RFC.`7541`.Encoder {
             case .without: .without
             case .never: .never
             }
-        serialize(representation, name ?? 0, into: &result)
+        serialize(representation, name.map { Int(bitPattern: $0) } ?? 0, into: &result)
         if name == nil {
             field.name.serialize(strings, into: &result)
         }

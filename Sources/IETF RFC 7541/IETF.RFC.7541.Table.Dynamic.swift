@@ -33,7 +33,8 @@ extension IETF.RFC.`7541`.Table.Dynamic {
         (0..<count).compactMap { slots[slot($0)] }
     }
 
-    public subscript(index: Int) -> IETF.RFC.`7541`.Field? {
+    public subscript(index: Index<IETF.RFC.`7541`.Field>) -> IETF.RFC.`7541`.Field? {
+        let index = Int(bitPattern: index)
         let fixed = IETF.RFC.`7541`.Table.Static.fields
         guard index > 0 else { return nil }
         guard index > fixed.count else { return fixed[index - 1] }
@@ -42,16 +43,18 @@ extension IETF.RFC.`7541`.Table.Dynamic {
     }
 
     public func match(_ field: IETF.RFC.`7541`.Field) -> IETF.RFC.`7541`.Table.Match? {
-        var name: Int?
-        var index = 0
+        var name: Index<IETF.RFC.`7541`.Field>?
+        var number: UInt = 0
         for entry in IETF.RFC.`7541`.Table.Static.fields {
-            index &+= 1
+            number &+= 1
+            let index = Index<IETF.RFC.`7541`.Field>(Ordinal(number))
             guard entry.name == field.name else { continue }
             guard entry.value != field.value else { return .init(name: name ?? index, field: index) }
             name = name ?? index
         }
         for position in 0..<count {
-            index &+= 1
+            number &+= 1
+            let index = Index<IETF.RFC.`7541`.Field>(Ordinal(number))
             guard let entry = slots[slot(position)], entry.name == field.name else { continue }
             guard entry.value != field.value else { return .init(name: name ?? index, field: index) }
             name = name ?? index

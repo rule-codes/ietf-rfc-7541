@@ -1,4 +1,5 @@
 public import IETF_RFC
+public import Index
 
 extension IETF.RFC.`7541` {
 
@@ -10,7 +11,7 @@ extension IETF.RFC.`7541` {
 
         case integer
 
-        case index(Int)
+        case index(Index<IETF.RFC.`7541`.Field>)
 
         case padding
 
