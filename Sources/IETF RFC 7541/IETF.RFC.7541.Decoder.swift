@@ -11,14 +11,20 @@ extension IETF.RFC.`7541` {
 
         public private(set) var limit: Int
 
-        public let listLimit: Int
+        public private(set) var listLimit: Int
 
         private var required: Int?
 
+        private var listSize: Int
+
+        private var isStarted: Bool
+
         public init(limit: Index<Byte>.Count = 4_096, listLimit: Index<Byte>.Count = 65_536) {
-            self.table = Table.Dynamic(capacity: Int(clamping: limit))
+            self.table = Table.Dynamic(capacity: limit)
             self.limit = Int(clamping: limit)
             self.listLimit = Int(clamping: listLimit)
+            self.listSize = 0
+            self.isStarted = false
         }
     }
 }
@@ -32,33 +38,63 @@ extension IETF.RFC.`7541`.Decoder {
         }
     }
 
+    public mutating func resize(listLimit: Index<Byte>.Count) {
+        self.listLimit = Int(clamping: listLimit)
+    }
+
+    public var isOverListLimit: Bool {
+        listSize > listLimit
+    }
+
+    public mutating func decode(
+        from octets: Span<Byte>
+    ) throws(IETF.RFC.`7541`.Error) -> Step? {
+        var cursor = IETF.RFC.`7541`.Cursor(octets)
+        guard let octet = cursor.next else { return nil }
+        let representation = IETF.RFC.`7541`.Representation(octet)
+        let number = try IETF.RFC.`7541`.Integer(&cursor, mask: representation.mask).value
+        if representation == .sizeUpdate {
+            guard !isStarted else { throw .lateSizeUpdate }
+            try update(to: number)
+            return .sizeUpdate(capacity: number, count: Self.count(cursor.position))
+        }
+        guard required == nil else { throw .missingSizeUpdate }
+        let field = try field(representation, index: number, from: &cursor)
+        isStarted = true
+        if !isOverListLimit {
+            listSize &+= field.size
+        }
+        return .field(field, count: Self.count(cursor.position))
+    }
+
+    public mutating func finish() throws(IETF.RFC.`7541`.Error) {
+        let isOver = isOverListLimit
+        listSize = 0
+        isStarted = false
+        guard !isOver else { throw .listSize }
+    }
+
     public mutating func decode(
         _ block: some Swift.Sequence<Byte>
     ) throws(IETF.RFC.`7541`.Error) -> [IETF.RFC.`7541`.Field] {
-        var cursor = IETF.RFC.`7541`.Cursor(Array(block))
+        let octets = Array(block)
         var fields: [IETF.RFC.`7541`.Field] = []
-        var room: Int? = listLimit
-        var isStarted = false
-        while let octet = cursor.next {
-            let representation = IETF.RFC.`7541`.Representation(octet)
-            let number = try IETF.RFC.`7541`.Integer(&cursor, mask: representation.mask).value
-            if representation == .sizeUpdate {
-                guard !isStarted else { throw .lateSizeUpdate }
-                try update(to: number)
-                continue
-            }
-            guard required == nil else { throw .missingSizeUpdate }
-            isStarted = true
-            let field = try field(representation, index: number, from: &cursor)
-            if let left = room, field.size <= left {
-                room = left - field.size
+        fields.reserveCapacity(Swift.min(octets.count, 16))
+        listSize = 0
+        isStarted = false
+        var position = 0
+        while let step = try decode(from: octets.span.extracting(droppingFirst: position)) {
+            position &+= Int(clamping: step.count)
+            if case .field(let field, _) = step, !isOverListLimit {
                 fields.append(field)
-            } else {
-                room = nil
             }
         }
-        guard room != nil else { throw .listSize }
+        try finish()
         return fields
+    }
+
+    private static func count(_ octets: Int) -> Index<Byte>.Count {
+        Index<Byte>.Count(Cardinal(UInt(octets)))
     }
 
     private mutating func update(to capacity: Int) throws(IETF.RFC.`7541`.Error) {
@@ -66,7 +102,7 @@ extension IETF.RFC.`7541`.Decoder {
         if let required, capacity <= required {
             self.required = nil
         }
-        table.resize(to: capacity)
+        table.resize(octets: capacity)
     }
 
     private mutating func field(
@@ -78,14 +114,14 @@ extension IETF.RFC.`7541`.Decoder {
             guard let entry = table[index] else { throw .index(index) }
             return entry
         }
-        let name: [Byte]
+        let name: IETF.RFC.`7541`.Field.Text
         if index == 0 {
-            name = try IETF.RFC.`7541`.Literal(&cursor).octets
+            name = try IETF.RFC.`7541`.Field.Text(literal: &cursor)
         } else {
             guard let entry = table[index] else { throw .index(index) }
             name = entry.name
         }
-        let value = try IETF.RFC.`7541`.Literal(&cursor).octets
+        let value = try IETF.RFC.`7541`.Field.Text(literal: &cursor)
         let indexing: IETF.RFC.`7541`.Field.Indexing =
             switch representation {
             case .never: .never

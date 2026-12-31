@@ -6,6 +6,8 @@ extension IETF.RFC.`7541` {
 
         case truncated
 
+        case string(length: Int, left: Int)
+
         case integer
 
         case index(Int)

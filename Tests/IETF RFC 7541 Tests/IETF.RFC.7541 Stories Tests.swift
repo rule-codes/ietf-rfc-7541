@@ -64,7 +64,7 @@ struct `IETF.RFC.7541 Stories Tests` {
                 let wire = [Byte](hex: try #require(test["wire"]?.string))
                 let expected = try Self.fields(#require(test["headers"]))
                 do throws(IETF.RFC.`7541`.Error) {
-                    let fields = try decoder.decode(wire).map { [$0.name, $0.value] }
+                    let fields = try decoder.decode(wire).map { [[Byte]($0.name), [Byte]($0.value)] }
                     if fields != expected {
                         differing.append("story \(number) case \(decoded): other fields")
                     }

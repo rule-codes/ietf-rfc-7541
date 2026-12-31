@@ -11,7 +11,7 @@ struct `IETF.RFC.7541.Decoder Tests` {
         ("7e00", .index(62)),
         ("40", .truncated),
         ("400161", .truncated),
-        ("00 05 6162", .truncated),
+        ("00 05 6162", .string(length: 5, left: 2)),
         ("00 81 1f 81 ff", .padding),
         ("00 81 18 00", .padding),
         ("00 84 ffffffff 00", .endOfString),
@@ -23,7 +23,7 @@ struct `IETF.RFC.7541.Decoder Tests` {
         ("3f e0ffffff07", .capacity(2_147_483_647)),
         ("3f e1ffffff07", .integer),
         ("3f ffffffff7f", .integer),
-        ("00 7f 80ffffff07", .truncated),
+        ("00 7f 80ffffff07", .string(length: 2_147_483_647, left: 0)),
         ("82 20", .lateSizeUpdate),
     ])
     func `a block that section 5 or 6 forbids is refused`(hex: String, error: HPACK.Error) {

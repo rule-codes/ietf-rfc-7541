@@ -55,6 +55,8 @@ struct `IETF.RFC.7541 Tests` {
         ]
         var decoder = HPACK.Decoder(limit: 4096)
         var encoder = HPACK.Encoder(capacity: 4096, strings: .plain)
+        var single = HPACK.Decoder(limit: 4096)
+        var writer = HPACK.Encoder(capacity: 4096, strings: .plain)
         for block in blocks {
             #expect(try decoder.decode([Byte](hex: block.hex)) == block.fields)
             #expect(decoder.table.fields == block.table)
@@ -62,6 +64,15 @@ struct `IETF.RFC.7541 Tests` {
             #expect(encoder.encode(block.fields) == [Byte](hex: block.hex))
             #expect(encoder.table.fields == block.table)
             #expect(encoder.table.size == block.size)
+            let octets = [Byte](hex: block.hex)
+            #expect(try single.fields(of: octets) == block.fields)
+            #expect(single.table == decoder.table)
+            var written: [Byte] = []
+            for field in block.fields {
+                writer.encode(field, into: &written)
+            }
+            #expect(written == octets)
+            #expect(writer.table == encoder.table)
         }
     }
 
@@ -115,6 +126,8 @@ struct `IETF.RFC.7541 Tests` {
         ]
         var decoder = HPACK.Decoder(limit: 4096)
         var encoder = HPACK.Encoder(capacity: 4096, strings: .huffman)
+        var single = HPACK.Decoder(limit: 4096)
+        var writer = HPACK.Encoder(capacity: 4096, strings: .huffman)
         for block in blocks {
             #expect(try decoder.decode([Byte](hex: block.hex)) == block.fields)
             #expect(decoder.table.fields == block.table)
@@ -122,6 +135,15 @@ struct `IETF.RFC.7541 Tests` {
             #expect(encoder.encode(block.fields) == [Byte](hex: block.hex))
             #expect(encoder.table.fields == block.table)
             #expect(encoder.table.size == block.size)
+            let octets = [Byte](hex: block.hex)
+            #expect(try single.fields(of: octets) == block.fields)
+            #expect(single.table == decoder.table)
+            var written: [Byte] = []
+            for field in block.fields {
+                writer.encode(field, into: &written)
+            }
+            #expect(written == octets)
+            #expect(writer.table == encoder.table)
         }
     }
 
@@ -181,6 +203,8 @@ struct `IETF.RFC.7541 Tests` {
         ]
         var decoder = HPACK.Decoder(limit: 256)
         var encoder = HPACK.Encoder(capacity: 256, strings: .plain)
+        var single = HPACK.Decoder(limit: 256)
+        var writer = HPACK.Encoder(capacity: 256, strings: .plain)
         for block in blocks {
             #expect(try decoder.decode([Byte](hex: block.hex)) == block.fields)
             #expect(decoder.table.fields == block.table)
@@ -188,6 +212,15 @@ struct `IETF.RFC.7541 Tests` {
             #expect(encoder.encode(block.fields) == [Byte](hex: block.hex))
             #expect(encoder.table.fields == block.table)
             #expect(encoder.table.size == block.size)
+            let octets = [Byte](hex: block.hex)
+            #expect(try single.fields(of: octets) == block.fields)
+            #expect(single.table == decoder.table)
+            var written: [Byte] = []
+            for field in block.fields {
+                writer.encode(field, into: &written)
+            }
+            #expect(written == octets)
+            #expect(writer.table == encoder.table)
         }
     }
 
@@ -246,6 +279,8 @@ struct `IETF.RFC.7541 Tests` {
         ]
         var decoder = HPACK.Decoder(limit: 256)
         var encoder = HPACK.Encoder(capacity: 256, strings: .huffman)
+        var single = HPACK.Decoder(limit: 256)
+        var writer = HPACK.Encoder(capacity: 256, strings: .huffman)
         for block in blocks {
             #expect(try decoder.decode([Byte](hex: block.hex)) == block.fields)
             #expect(decoder.table.fields == block.table)
@@ -253,6 +288,15 @@ struct `IETF.RFC.7541 Tests` {
             #expect(encoder.encode(block.fields) == [Byte](hex: block.hex))
             #expect(encoder.table.fields == block.table)
             #expect(encoder.table.size == block.size)
+            let octets = [Byte](hex: block.hex)
+            #expect(try single.fields(of: octets) == block.fields)
+            #expect(single.table == decoder.table)
+            var written: [Byte] = []
+            for field in block.fields {
+                writer.encode(field, into: &written)
+            }
+            #expect(written == octets)
+            #expect(writer.table == encoder.table)
         }
     }
 
@@ -272,5 +316,16 @@ struct `IETF.RFC.7541 Tests` {
         #expect(try decoder.decode([Byte](hex: hex)) == [field])
         #expect(decoder.table.size == size)
         #expect(encoder.encode([field]) == [Byte](hex: hex))
+        var single = HPACK.Decoder()
+        var writer = HPACK.Encoder(strings: .plain)
+        let octets = [Byte](hex: hex)
+        #expect(try single.fields(of: octets) == [field])
+        var written: [Byte] = []
+        if octets[0].bitPattern & 0x80 != 0 {
+            try writer.encode(index: 2, into: &written)
+        } else {
+            writer.encode(literal: field, into: &written)
+        }
+        #expect(written == octets)
     }
 }

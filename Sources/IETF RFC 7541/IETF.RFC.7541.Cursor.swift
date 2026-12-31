@@ -3,12 +3,16 @@ import IETF_RFC
 
 extension IETF.RFC.`7541` {
 
-    struct Cursor {
+    struct Cursor: ~Escapable {
 
-        private var rest: ArraySlice<Byte>
+        private let octets: Span<Byte>
 
-        init(_ octets: [Byte]) {
-            self.rest = ArraySlice(octets)
+        private(set) var position: Int
+
+        @_lifetime(copy octets)
+        init(_ octets: Span<Byte>) {
+            self.octets = octets
+            self.position = 0
         }
     }
 }
@@ -16,17 +20,21 @@ extension IETF.RFC.`7541` {
 extension IETF.RFC.`7541`.Cursor {
 
     var next: UInt8? {
-        rest.first?.bitPattern
+        position < octets.count ? octets[position].bitPattern : nil
     }
 
     mutating func octet() throws(IETF.RFC.`7541`.Error) -> UInt8 {
-        guard let octet = rest.popFirst() else { throw .truncated }
-        return octet.bitPattern
+        guard let octet = next else { throw .truncated }
+        position &+= 1
+        return octet
     }
 
-    mutating func take(_ count: Int) throws(IETF.RFC.`7541`.Error) -> ArraySlice<Byte> {
-        guard (0...rest.count).contains(count) else { throw .truncated }
-        defer { rest = rest.dropFirst(count) }
-        return rest.prefix(count)
+    @_lifetime(copy self)
+    mutating func take(_ length: Int) throws(IETF.RFC.`7541`.Error) -> Span<Byte> {
+        let left = octets.count - position
+        guard length <= left else { throw .string(length: length, left: left) }
+        let start = position
+        position &+= length
+        return octets.extracting(start..<position)
     }
 }
