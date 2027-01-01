@@ -23,7 +23,7 @@ extension IETF.RFC.`7541`.Code {
 
     static let table = Huffman.Table(huffman, order: .msb)
 
-    private static let lengths: [UInt8] = [
+    private static let lengths: [Huffman.Length] = [
         13, 23, 28, 28, 28, 28, 28, 28, 28, 24, 30, 28, 28, 30, 28, 28,
         28, 28, 28, 28, 28, 28, 30, 28, 28, 28, 28, 28, 28, 28, 28, 28,
         6, 10, 10, 12, 13, 6, 8, 11, 10, 10, 8, 11, 8, 6, 6, 6,
