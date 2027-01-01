@@ -77,6 +77,7 @@ extension IETF.RFC.`7541`.Table.Static {
     @usableFromInline
     static let positions: [[Int]] = {
         let longest = fields.lazy.map(\.name.count).max() ?? 0
-        return (0...longest).map { length in fields.indices.filter { fields[$0].name.count == length } }
+        let named = Dictionary(grouping: fields.indices) { fields[$0].name.count }
+        return (0...longest).map { named[$0] ?? [] }
     }()
 }
