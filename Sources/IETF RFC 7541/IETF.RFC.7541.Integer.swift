@@ -39,7 +39,13 @@ extension IETF.RFC.`7541`.Integer {
         self.init(Int(rest) + Int(mask), mask: mask)
     }
 
-    func serialize(flags: UInt8, into octets: inout [Byte]) {
+    var count: Int {
+        let full = Int(mask)
+        guard value >= full else { return 1 }
+        return 2 + (Int.bitWidth - 1 - (value - full | 1).leadingZeroBitCount) / 7
+    }
+
+    func write(flags: UInt8, into octets: inout OutputSpan<Byte>) {
         let full = Int(mask)
         guard value >= full else {
             octets.append(Byte(bitPattern: flags | UInt8(truncatingIfNeeded: value)))

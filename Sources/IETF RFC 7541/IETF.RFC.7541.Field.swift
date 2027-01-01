@@ -23,13 +23,14 @@ extension IETF.RFC.`7541` {
     }
 }
 
+extension IETF.RFC.`7541`.Field: IETF.RFC.`7541`.Entry {
+
+    public static var fixed: [Self] { IETF.RFC.`7541`.Table.Static.fields }
+}
+
 extension IETF.RFC.`7541`.Field {
 
     public static var overhead: Int { 32 }
-
-    public var size: Int {
-        name.count + value.count + Self.overhead
-    }
 
     init(_ name: String, _ value: String = "") {
         self.init(name: [Byte](utf8: name), value: [Byte](utf8: value))

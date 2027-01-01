@@ -19,6 +19,8 @@ extension IETF.RFC.`7541`.Code {
         }
     }()
 
+    static let words: [Huffman.Word] = (0...UInt16(UInt8.max)).compactMap { huffman[$0] }
+
     static let table = Huffman.Table(huffman, order: .msb)
 
     private static let lengths: [UInt8] = [

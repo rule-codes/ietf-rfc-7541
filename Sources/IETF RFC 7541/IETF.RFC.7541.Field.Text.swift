@@ -62,6 +62,29 @@ extension IETF.RFC.`7541`.Field.Text {
     }
 }
 
+extension IETF.RFC.`7541`.Field.Text: IETF.RFC.`7541`.Text {
+
+    public init(_ literal: borrowing IETF.RFC.`7541`.Literal) throws(IETF.RFC.`7541`.Error) {
+        guard literal.isCoded else {
+            self.init(copying: literal.octets)
+            return
+        }
+        self = try withTemporaryAllocation(
+            of: Byte.self,
+            capacity: literal.capacity
+        ) { (output: inout OutputSpan<Byte>) throws(IETF.RFC.`7541`.Error) -> Self in
+            try literal.write(into: &output)
+            return Self(copying: output.span)
+        }
+    }
+
+    public func octets<Result, Failure: Swift.Error>(
+        _ body: (borrowing Span<Byte>) throws(Failure) -> Result
+    ) throws(Failure) -> Result {
+        try body(span)
+    }
+}
+
 extension IETF.RFC.`7541`.Field.Text: Swift.RandomAccessCollection {
 
     public var startIndex: Int { 0 }

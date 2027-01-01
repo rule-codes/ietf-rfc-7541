@@ -12,7 +12,8 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "IETF RFC 7541", targets: ["IETF RFC 7541"])
+        .library(name: "IETF RFC 7541", targets: ["IETF RFC 7541"]),
+        .library(name: "IETF RFC 7541 Test Support", targets: ["IETF RFC 7541 Test Support"]),
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/ietf-rfc", branch: "main"),
@@ -37,10 +38,18 @@ let package = Package(
                 .product(name: "Index", package: "index"),
             ]
         ),
+        .target(
+            name: "IETF RFC 7541 Test Support",
+            dependencies: [
+                .target(name: "IETF RFC 7541")
+            ],
+            path: "Tests/Support"
+        ),
         .testTarget(
             name: "IETF RFC 7541 Tests",
             dependencies: [
                 .target(name: "IETF RFC 7541"),
+                .target(name: "IETF RFC 7541 Test Support"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "File System", package: "file-system"),
