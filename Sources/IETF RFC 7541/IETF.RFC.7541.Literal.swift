@@ -41,19 +41,19 @@ extension IETF.RFC.`7541`.Literal {
         var held: UInt64 = 0
         var position = 0
         while true {
-            while held <= 56, position < octets.count {
-                buffer |= UInt64(octets[position].bitPattern) << (56 &- held)
-                held += 8
-                position += 1
+            while held <= 56, position != octets.count {
+                buffer |= UInt64(octets[position].bitPattern) &<< (56 &- held)
+                held &+= 8
+                position &+= 1
             }
             guard held > 0,
-                let match = table[UInt32(truncatingIfNeeded: buffer >> 32)],
+                let match = table[UInt32(truncatingIfNeeded: buffer &>> 32)],
                 UInt64(match.length) <= held
             else { break }
             guard match.symbol != IETF.RFC.`7541`.Code.endOfString else { throw .endOfString }
             output.append(Byte(bitPattern: UInt8(truncatingIfNeeded: match.symbol)))
-            buffer <<= UInt64(match.length)
-            held -= UInt64(match.length)
+            buffer &<<= UInt64(match.length)
+            held &-= UInt64(match.length)
         }
         guard held < 8 else { throw .padding }
         guard buffer | (.max >> held) == .max else { throw .padding }
