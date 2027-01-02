@@ -4,8 +4,8 @@ import IETF_RFC_7541
 struct Header: HPACK.Entry, Equatable {
     static let fixed = HPACK.Table.Static.fields.map {
         Header(
-            name: Words(String(decoding: $0.name.map(\.bitPattern), as: UTF8.self)),
-            value: Words(String(decoding: $0.value.map(\.bitPattern), as: UTF8.self)),
+            name: Words(String(decoding: $0.name, as: UTF8.self)),
+            value: Words(String(decoding: $0.value, as: UTF8.self)),
             indexing: .incremental
         )
     }

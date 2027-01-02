@@ -59,7 +59,7 @@ struct `IETF.RFC.7541 Stories Tests` {
             var decoder = HPACK.Decoder()
             for test in try Array(#require(story["cases"]?.array)) {
                 if let size = test["header_table_size"]?.number?.int {
-                    decoder.resize(limit: Index<Byte>.Count(Cardinal(UInt(size))))
+                    decoder.resize(limit: Index<Byte>.Count(UInt(size)))
                 }
                 let wire = [Byte](hex: try #require(test["wire"]?.string))
                 let expected = try Self.fields(#require(test["headers"]))

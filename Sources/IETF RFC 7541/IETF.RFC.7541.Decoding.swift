@@ -118,7 +118,7 @@ extension IETF.RFC.`7541`.Decoding {
 
     @inlinable
     static func count(_ octets: Int) -> Index<Byte>.Count {
-        Index<Byte>.Count(Cardinal(UInt(octets)))
+        Index<Byte>.Count(UInt(octets))
     }
 
     @inlinable

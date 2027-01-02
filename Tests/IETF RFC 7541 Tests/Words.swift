@@ -12,7 +12,7 @@ struct Words: HPACK.Text {
         let octets = try [Byte](capacity: literal.capacity) { (span: inout OutputSpan<Byte>) throws(HPACK.Error) in
             try literal.write(into: &span)
         }
-        self.string = String(decoding: octets.map(\.bitPattern), as: UTF8.self)
+        self.string = String(decoding: octets, as: UTF8.self)
     }
 
     var count: Int { string.utf8.count }
